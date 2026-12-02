@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quick Note App</title>
+    <style>
+        body { font-family: Arial; max-width: 600px; margin: 50px auto; padding: 20px; background: #f5f5ff; }
+        .box { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        input { width: 70%; padding: 10px; border-radius: 8px; border: 1px solid #ddd; }
+        button { padding: 10px 20px; background: #6c5ce7; color: white; border: none; border-radius: 8px; cursor: pointer; }
+        .note { background: #dfe6e9; padding: 10px; margin: 10px 0; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>📝 Quick Note App - VirtualWorks Task 1</h2>
+        <input type="text" id="noteInput" placeholder="Type your note here...">
+        <button onclick="saveNote()">Save</button>
+        <div id="notesList" style="margin-top:20px;"></div>
+    </div>
+
+<script>
+async function saveNote() {
+    let note = document.getElementById('noteInput').value;
+    if(!note) return alert("Please type a note!");
+    await fetch('/save', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({note: note})
+    });
+    document.getElementById('noteInput').value = "";
+    loadNotes();
+}
+async function loadNotes() {
+    let res = await fetch('/get_notes');
+    let data = await res.json();
+    document.getElementById('notesList').innerHTML = data.map(n => 
+        `<div class="note">${n.content} <small>(${n.date})</small></div>`
+    ).join('');
+}
+loadNotes();
+</script>
+</body>
+</html>
